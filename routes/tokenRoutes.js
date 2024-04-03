@@ -13,8 +13,9 @@ tokenRouter.post("/refresh", async (req, res) => {
         if (!refreshToken) throw unauthorizedError
         const payload = await verifyToken(refreshToken)
         if (payload === null) throw unauthorizedError
-        const accessToken = await createAccessToken(payload.sub)
         const rotatedToken = await rotateRefreshToken(payload)
+        if (rotatedToken === null) throw unauthorizedError
+        const accessToken = await createAccessToken(payload.sub)
         res.json({
             success: true,
             tokenType: "bearer",

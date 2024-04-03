@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken"
 import { readFileSync } from "fs"
 import { fileURLToPath } from "url"
 
+import RefreshToken from "../models/RefreshToken.js"
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const parent = path.dirname(__dirname)
@@ -21,26 +23,45 @@ async function createAccessToken(userId) {
 }
 
 async function createRefreshToken(userId) {
-    const payload = { sub: userId, type: "refresh" }
-    const expiresIn = `${process.env.REFRESH_TOKEN_EXPIRE_DAYS}d`
+    const nowSeconds = Math.round(Date.now() / 1000)
+    const exp = nowSeconds + 86400 * process.env.REFRESH_TOKEN_EXPIRE_DAYS
+    const payload = { sub: userId, version: 1, exp }
     const refreshToken = jwt.sign(payload, privateKey, {
         algorithm: "RS256",
-        expiresIn,
+        mutatePayload: false,
+    })
+
+    await RefreshToken.create({
+        version: 1,
+        expiryTime: exp * 1000,
+        UserId: userId,
     })
 
     return refreshToken
 }
 
 async function rotateRefreshToken(payload) {
-    const { sub, type, exp } = payload
-    // Date.now() gives milliseconds while exp is in seconds on token
-    // expiry for rotated token is same as original while only iat is changed
-    const offset = exp - Math.round(Date.now() / 1000)
-    const rotatedToken = jwt.sign({ sub, type }, privateKey, {
-        algorithm: "RS256",
-        expiresIn: offset,
-    })
+    const { exp, sub, version } = payload
 
+    const refreshToken = await RefreshToken.findOne({
+        where: { expiryTime: exp * 1000, UserId: sub },
+    })
+    if (refreshToken.version !== version) {
+        await refreshToken.destroy()
+        return null
+    }
+
+    refreshToken.version = version + 1
+    await refreshToken.save()
+
+    const rotatedToken = jwt.sign(
+        { sub, version: version + 1, exp },
+        privateKey,
+        {
+            algorithm: "RS256",
+            mutatePayload: false,
+        },
+    )
     return rotatedToken
 }
 
