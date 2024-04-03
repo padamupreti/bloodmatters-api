@@ -1,3 +1,6 @@
-node_modules/
 .env
 
+node_modules/
+
+rsa_4096.pem
+rsa_4096.pub.pem
