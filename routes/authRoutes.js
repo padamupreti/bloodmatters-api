@@ -4,7 +4,7 @@ import { Router } from "express"
 
 import User from "../models/User.js"
 import validatePassword from "../utils/passValidation.js"
-import { createAccessToken } from "../utils/createTokens.js"
+import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
 const authRouter = Router()
 
@@ -31,8 +31,8 @@ authRouter.post("/register", async (req, res) => {
             password: hashedPass,
         })
 
-        // TODO issue refresh token
         const accessToken = await createAccessToken(user)
+        const refreshToken = await createRefreshToken(user)
         res.json({
             success: true,
             user: {
@@ -42,6 +42,7 @@ authRouter.post("/register", async (req, res) => {
             },
             tokenType: "bearer",
             accessToken,
+            refreshToken,
         })
     } catch (error) {
         if (error.message === "passinvalid")
@@ -74,9 +75,14 @@ authRouter.post("/login", async (req, res) => {
         if (!(await bcrypt.compare(password, user.password)))
             throw unauthorizedError
 
-        // TODO issue refresh token
         const accessToken = await createAccessToken(user)
-        res.json({ success: true, tokenType: "bearer", accessToken })
+        const refreshToken = await createRefreshToken(user)
+        res.json({
+            success: true,
+            tokenType: "bearer",
+            accessToken,
+            refreshToken,
+        })
     } catch (error) {
         if (error.message === "unauthorized")
             return res.status(401).json({

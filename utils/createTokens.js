@@ -20,4 +20,15 @@ async function createAccessToken(user) {
     return accessToken
 }
 
-export { createAccessToken }
+async function createRefreshToken(user) {
+    const payload = { sub: user.id, type: "refresh" }
+    const expiresIn = `${process.env.REFRESH_TOKEN_EXPIRE_DAYS}d`
+    const refreshToken = jwt.sign(payload, privateKey, {
+        algorithm: "RS256",
+        expiresIn,
+    })
+
+    return refreshToken
+}
+
+export { createAccessToken, createRefreshToken }
