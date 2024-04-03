@@ -26,6 +26,7 @@ An example `.env` file is as follows:
 PORT=8000 # port for server
 DB_URI=postgres://<DB-USERNAME>:<PASSWORD>@<DB-HOST>:<DB-PORT>/<DB_NAME> # DB URI
 ACCESS_TOKEN_EXPIRE_MINUTES=15 # no. of minutes until access token expiry
+REFRESH_TOKEN_EXPIRE_DAYS=10 # no. of days until refresh token expiry
 ```
 
 The `.env` file should exist at the root of the project and must set all specified variables above.
