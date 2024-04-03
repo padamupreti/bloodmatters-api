@@ -2,6 +2,7 @@ import "dotenv/config"
 import express from "express"
 
 import authRouter from "./routes/authRoutes.js"
+import tokenRouter from "./routes/tokenRoutes.js"
 import protectedRouter from "./routes/protectedRoutes.js"
 
 const app = express()
@@ -16,6 +17,7 @@ app.get("/", async (req, res) => {
 })
 
 app.use("/auth", authRouter)
+app.use("/tokens", tokenRouter)
 app.use(protectedRouter)
 
 const port = process.env.PORT || 3000

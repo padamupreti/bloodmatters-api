@@ -31,8 +31,8 @@ authRouter.post("/register", async (req, res) => {
             password: hashedPass,
         })
 
-        const accessToken = await createAccessToken(user)
-        const refreshToken = await createRefreshToken(user)
+        const accessToken = await createAccessToken(user.id)
+        const refreshToken = await createRefreshToken(user.id)
         res.json({
             success: true,
             user: {
@@ -75,8 +75,8 @@ authRouter.post("/login", async (req, res) => {
         if (!(await bcrypt.compare(password, user.password)))
             throw unauthorizedError
 
-        const accessToken = await createAccessToken(user)
-        const refreshToken = await createRefreshToken(user)
+        const accessToken = await createAccessToken(user.id)
+        const refreshToken = await createRefreshToken(user.id)
         res.json({
             success: true,
             tokenType: "bearer",

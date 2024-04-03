@@ -9,8 +9,8 @@ const parent = path.dirname(__dirname)
 
 const privateKey = readFileSync(path.join(parent, "rsa_4096.pem"), "utf8")
 
-async function createAccessToken(user) {
-    const payload = { sub: user.id }
+async function createAccessToken(userId) {
+    const payload = { sub: userId }
     const expiresIn = `${process.env.ACCESS_TOKEN_EXPIRE_MINUTES}m`
     const accessToken = jwt.sign(payload, privateKey, {
         algorithm: "RS256",
@@ -20,8 +20,8 @@ async function createAccessToken(user) {
     return accessToken
 }
 
-async function createRefreshToken(user) {
-    const payload = { sub: user.id, type: "refresh" }
+async function createRefreshToken(userId) {
+    const payload = { sub: userId, type: "refresh" }
     const expiresIn = `${process.env.REFRESH_TOKEN_EXPIRE_DAYS}d`
     const refreshToken = jwt.sign(payload, privateKey, {
         algorithm: "RS256",
