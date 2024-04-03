@@ -9,9 +9,9 @@ async function authMiddleware(req, res, next) {
         if (!authProp) throw unauthorizedError
         const tokenParts = authProp.split(" ")
         if (tokenParts[0] !== "Bearer") throw unauthorizedError
-        const userId = await verifyToken(tokenParts[1])
-        if (userId === null) throw unauthorizedError
-        req.user = await User.findOne({ where: { id: userId } })
+        const payload = await verifyToken(tokenParts[1])
+        if (payload === null) throw unauthorizedError
+        req.user = await User.findOne({ where: { id: payload.sub } })
         next()
     } catch (error) {
         if (error.message === "unauthorized")

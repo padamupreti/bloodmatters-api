@@ -1,7 +1,7 @@
 import { Router } from "express"
 
 import verifyToken from "../utils/verifyTokens.js"
-import { createAccessToken } from "../utils/createTokens.js"
+import { createAccessToken, rotateRefreshToken } from "../utils/createTokens.js"
 
 const tokenRouter = Router()
 
@@ -11,11 +11,16 @@ tokenRouter.post("/refresh", async (req, res) => {
     try {
         const { refreshToken } = req.body
         if (!refreshToken) throw unauthorizedError
-        const userId = await verifyToken(refreshToken)
-        if (userId === null) throw unauthorizedError
-
-        const accessToken = await createAccessToken(userId)
-        res.json({ success: true, tokenType: "bearer", accessToken })
+        const payload = await verifyToken(refreshToken)
+        if (payload === null) throw unauthorizedError
+        const accessToken = await createAccessToken(payload.sub)
+        const rotatedToken = await rotateRefreshToken(payload)
+        res.json({
+            success: true,
+            tokenType: "bearer",
+            accessToken,
+            refreshToken: rotatedToken,
+        })
     } catch (error) {
         if (error.message === "unauthorized")
             return res.status(401).json({

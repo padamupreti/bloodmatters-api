@@ -11,10 +11,10 @@ const publicKey = readFileSync(path.join(parent, "rsa_4096.pub.pem"), "utf-8")
 
 async function verifyToken(token) {
     try {
-        const { sub } = jwt.verify(token, publicKey, {
+        const payload = jwt.verify(token, publicKey, {
             algorithms: ["RS256"],
         })
-        return sub
+        return payload
     } catch (error) {
         return null
     }

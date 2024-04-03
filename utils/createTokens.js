@@ -31,4 +31,17 @@ async function createRefreshToken(userId) {
     return refreshToken
 }
 
-export { createAccessToken, createRefreshToken }
+async function rotateRefreshToken(payload) {
+    const { sub, type, exp } = payload
+    // Date.now() gives milliseconds while exp is in seconds on token
+    // expiry for rotated token is same as original while only iat is changed
+    const offset = exp - Math.round(Date.now() / 1000)
+    const rotatedToken = jwt.sign({ sub, type }, privateKey, {
+        algorithm: "RS256",
+        expiresIn: offset,
+    })
+
+    return rotatedToken
+}
+
+export { createAccessToken, createRefreshToken, rotateRefreshToken }
