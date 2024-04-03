@@ -1,7 +1,7 @@
-import { generateKeyPairSync } from "crypto"
-import { fileURLToPath } from "url"
-import path from "path"
 import fs from "fs"
+import path from "path"
+import { fileURLToPath } from "url"
+import { generateKeyPairSync } from "crypto"
 
 function genKeyPair() {
     const __filename = fileURLToPath(import.meta.url)
