@@ -46,7 +46,8 @@ async function rotateRefreshToken(payload) {
     const refreshToken = await RefreshToken.findOne({
         where: { expiryTime: exp * 1000, UserId: sub },
     })
-    if (refreshToken.version !== version) {
+    if (refreshToken === null) return null
+    else if (refreshToken.version !== version) {
         await refreshToken.destroy()
         return null
     }
