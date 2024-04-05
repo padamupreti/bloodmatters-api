@@ -1,8 +1,9 @@
 import bcrypt from "bcrypt"
-import { Op } from "sequelize"
 import { Router } from "express"
+import { Op, ValidationError } from "sequelize"
 
 import User from "../models/User.js"
+import ActivityInfo from "../models/ActivityInfo.js"
 import validatePassword from "../utils/passValidation.js"
 import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
@@ -10,29 +11,56 @@ const authRouter = Router()
 
 authRouter.post("/register", async (req, res) => {
     try {
-        const { username, email, password } = req.body
-        if (!(await validatePassword(password))) throw new Error("passinvalid")
+        // TODO get imageUrl as well from user
+        const {
+            username,
+            email,
+            password,
+            contact,
+            firstName,
+            lastName,
+            dob,
+            gender,
+            bloodGroup,
+        } = req.body
+
+        if (!(await validatePassword(password)))
+            throw new Error("Invalid Password format")
 
         const existingUser = await User.findOne({
             where: {
-                [Op.or]: [{ username }, { email }],
+                [Op.or]: [{ username }, { email }, { contact }],
             },
         })
         if (existingUser !== null)
             return res.status(401).json({
                 success: false,
-                message: "Username or Email already in use",
+                message: "Username, Email or Contact already in use",
             })
-
         const hashedPass = await bcrypt.hash(password, 10)
-        const user = await User.create({
+        const user = User.build({
             username,
             email,
             password: hashedPass,
+            contact,
         })
+        const activityInfo = ActivityInfo.build({
+            userId: user.id,
+            selfActivity: true,
+            firstName,
+            lastName,
+            dob,
+            gender,
+            bloodGroup,
+        })
+        await user.validate()
+        await activityInfo.validate()
+        await user.save()
+        await activityInfo.save()
 
         const accessToken = await createAccessToken(user.id)
         const refreshToken = await createRefreshToken(user.id)
+
         res.json({
             success: true,
             user: {
@@ -45,14 +73,13 @@ authRouter.post("/register", async (req, res) => {
             refreshToken,
         })
     } catch (error) {
-        if (error.message === "passinvalid")
+        if (
+            error instanceof ValidationError ||
+            error.message.includes("Password")
+        )
             return res
                 .status(401)
-                .json({ success: false, message: "Invalid Password format" })
-        else if (error.message.includes("isEmail"))
-            return res
-                .status(401)
-                .json({ success: false, message: "Invalid Email format" })
+                .json({ success: false, message: error.message })
 
         console.log(`🟥 Error in /register route: ${error} 🟥`)
         res.status(500).json({
