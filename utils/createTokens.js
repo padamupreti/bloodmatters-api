@@ -34,7 +34,7 @@ async function createRefreshToken(userId) {
     await RefreshToken.create({
         version: 1,
         expiryTime: exp * 1000,
-        UserId: userId,
+        userId,
     })
 
     return refreshToken
@@ -44,7 +44,7 @@ async function rotateRefreshToken(payload) {
     const { exp, sub, version } = payload
 
     const refreshToken = await RefreshToken.findOne({
-        where: { expiryTime: exp * 1000, UserId: sub },
+        where: { expiryTime: exp * 1000, userId: sub },
     })
     if (refreshToken === null) return null
     else if (refreshToken.version !== version) {

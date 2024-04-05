@@ -16,7 +16,7 @@ RefreshToken.init(
             allowNull: false,
         },
     },
-    { sequelize, tableName: "refreshtokens" },
+    { sequelize, tableName: "refresh_tokens" },
 )
 
 async function syncRefreshToken() {
@@ -31,9 +31,10 @@ async function syncRefreshToken() {
 
 User.hasMany(RefreshToken, {
     onDelete: "CASCADE",
+    foreignKey: "userId",
 })
-RefreshToken.belongsTo(User)
+RefreshToken.belongsTo(User, { foreignKey: "userId" })
 
-syncRefreshToken()
+await syncRefreshToken()
 
 export default RefreshToken

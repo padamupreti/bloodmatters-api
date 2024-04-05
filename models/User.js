@@ -1,4 +1,6 @@
 import { Model, DataTypes } from "sequelize"
+import { isValidPhoneNumber } from "libphonenumber-js"
+
 import sequelize from "../config/db.js"
 
 class User extends Model {}
@@ -9,6 +11,9 @@ User.init(
             type: DataTypes.STRING,
             allowNull: false,
             unique: true,
+            validate: {
+                len: [4, 16],
+            },
         },
         email: {
             type: DataTypes.STRING,
@@ -22,6 +27,27 @@ User.init(
             type: DataTypes.STRING,
             allowNull: false,
         },
+        contact: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            unique: true,
+            validate: {
+                isPhoneNumber(value) {
+                    if (!isValidPhoneNumber(value))
+                        throw new Error(
+                            "Validation isPhoneNumber on contact failed",
+                        )
+                },
+            },
+        },
+        status: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            defaultValue: "Idle",
+            validate: {
+                isIn: [["Idle", "Requester", "Doner"]],
+            },
+        },
     },
     { sequelize, tableName: "users" },
 )
@@ -34,6 +60,6 @@ async function syncUser() {
     }
 }
 
-syncUser()
+await syncUser()
 
 export default User
