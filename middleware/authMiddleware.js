@@ -1,8 +1,11 @@
 import User from "../models/User.js"
 import verifyToken from "../utils/verifyTokens.js"
+import UnauthorizedError from "../utils/customErrors.js"
 
 async function authMiddleware(req, res, next) {
-    const unauthorizedError = Error("unauthorized")
+    const unauthorizedError = new UnauthorizedError(
+        "You are not authorized to access this route",
+    )
 
     try {
         const authProp = req.headers.authorization
@@ -14,10 +17,10 @@ async function authMiddleware(req, res, next) {
         req.user = await User.findOne({ where: { id: payload.sub } })
         next()
     } catch (error) {
-        if (error.message === "unauthorized")
+        if (error instanceof UnauthorizedError)
             return res
                 .status(401)
-                .json({ success: false, message: "401 Unauthorized" })
+                .json({ success: false, message: error.message })
 
         console.log(`🟥 Error in auth middleware: ${error} 🟥`)
         res.status(500).json({

@@ -1,10 +1,13 @@
 import bcrypt from "bcrypt"
 
 import User from "../models/User.js"
+import UnauthorizedError from "../utils/customErrors.js"
 import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
 async function loginController(req, res) {
-    const unauthorizedError = Error("unauthorized")
+    const unauthorizedError = new UnauthorizedError(
+        "Invalid Username or Password",
+    )
 
     try {
         const { username, password } = req.body
@@ -24,10 +27,10 @@ async function loginController(req, res) {
             refreshToken,
         })
     } catch (error) {
-        if (error.message === "unauthorized")
+        if (error instanceof UnauthorizedError)
             return res.status(401).json({
                 success: false,
-                message: "Invalid Username or Password",
+                message: error.message,
             })
 
         console.log(`🟥 Error in /login route: ${error} 🟥`)

@@ -3,12 +3,13 @@ import { Router } from "express"
 import verifyToken from "../utils/verifyTokens.js"
 import RefreshSchema from "../schemas/refreshSchema.js"
 import validate from "../middleware/schemaValidation.js"
+import UnauthorizedError from "../utils/customErrors.js"
 import { createAccessToken, rotateRefreshToken } from "../utils/createTokens.js"
 
 const tokenRouter = Router()
 
 tokenRouter.post("/refresh", validate(RefreshSchema), async (req, res) => {
-    const unauthorizedError = Error("unauthorized")
+    const unauthorizedError = new UnauthorizedError("Refresh Token is invalid")
 
     try {
         const { refreshToken } = req.body
@@ -24,10 +25,10 @@ tokenRouter.post("/refresh", validate(RefreshSchema), async (req, res) => {
             refreshToken: rotatedToken,
         })
     } catch (error) {
-        if (error.message === "unauthorized")
+        if (error instanceof UnauthorizedError)
             return res.status(401).json({
                 success: false,
-                message: "Refresh Token missing or invalid",
+                message: error.message,
             })
 
         console.log(`🟥 Error in /refresh route: ${error} 🟥`)
