@@ -4,10 +4,12 @@ import express from "express"
 import authRouter from "./routes/authRoutes.js"
 import tokenRouter from "./routes/tokenRoutes.js"
 import protectedRouter from "./routes/protectedRoutes.js"
+import syntaxIntegrity from "./middleware/jsonSyntaxIntegrity.js"
 
 const app = express()
 
 app.use(express.json())
+app.use(syntaxIntegrity)
 
 app.get("/", async (req, res) => {
     res.json({
