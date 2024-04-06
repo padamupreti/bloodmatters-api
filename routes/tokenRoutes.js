@@ -1,16 +1,17 @@
 import { Router } from "express"
 
 import verifyToken from "../utils/verifyTokens.js"
+import RefreshSchema from "../schemas/refreshSchema.js"
+import validate from "../middleware/schemaValidation.js"
 import { createAccessToken, rotateRefreshToken } from "../utils/createTokens.js"
 
 const tokenRouter = Router()
 
-tokenRouter.post("/refresh", async (req, res) => {
+tokenRouter.post("/refresh", validate(RefreshSchema), async (req, res) => {
     const unauthorizedError = Error("unauthorized")
 
     try {
         const { refreshToken } = req.body
-        if (!refreshToken) throw unauthorizedError
         const payload = await verifyToken(refreshToken)
         if (payload === null) throw unauthorizedError
         const rotatedToken = await rotateRefreshToken(payload)

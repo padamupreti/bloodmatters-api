@@ -3,13 +3,16 @@ import { Router } from "express"
 import { Op, ValidationError } from "sequelize"
 
 import User from "../models/User.js"
+import LoginSchema from "../schemas/loginSchema.js"
 import ActivityInfo from "../models/ActivityInfo.js"
+import validate from "../middleware/schemaValidation.js"
+import RegisterSchema from "../schemas/registerSchema.js"
 import validatePassword from "../validators/passValidation.js"
 import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
 const authRouter = Router()
 
-authRouter.post("/register", async (req, res) => {
+authRouter.post("/register", validate(RegisterSchema), async (req, res) => {
     try {
         // TODO get imageUrl as well from user
         const {
@@ -96,7 +99,7 @@ authRouter.post("/register", async (req, res) => {
 
 // TODO route to confirm user email
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", validate(LoginSchema), async (req, res) => {
     const unauthorizedError = Error("unauthorized")
 
     try {
