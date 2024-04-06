@@ -3,7 +3,7 @@ import express from "express"
 
 import authRouter from "./routes/authRoutes.js"
 import tokenRouter from "./routes/tokenRoutes.js"
-import protectedRouter from "./routes/protectedRoutes.js"
+import activityRouter from "./routes/activityRoutes.js"
 import syntaxIntegrity from "./middleware/jsonSyntaxIntegrity.js"
 
 const app = express()
@@ -20,7 +20,7 @@ app.get("/", async (req, res) => {
 
 app.use("/auth", authRouter)
 app.use("/tokens", tokenRouter)
-app.use(protectedRouter)
+app.use(activityRouter)
 
 const port = process.env.PORT || 3000
 app.listen(port, () => {
