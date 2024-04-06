@@ -4,7 +4,7 @@ import { Op, ValidationError } from "sequelize"
 
 import User from "../models/User.js"
 import ActivityInfo from "../models/ActivityInfo.js"
-import validatePassword from "../utils/passValidation.js"
+import validatePassword from "../validators/passValidation.js"
 import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
 const authRouter = Router()
