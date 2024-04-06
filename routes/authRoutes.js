@@ -43,14 +43,14 @@ authRouter.post("/register", async (req, res) => {
                 message: "Username, Email or Contact already in use",
             })
         const hashedPass = await bcrypt.hash(password, 10)
-        const user = User.build({
+        let user = User.build({
             username,
             email,
             password: hashedPass,
             contact,
         })
         const activityInfo = ActivityInfo.build({
-            userId: user.id,
+            // userId: user.id,
             selfActivity: true,
             firstName,
             lastName,
@@ -60,7 +60,8 @@ authRouter.post("/register", async (req, res) => {
         })
         await user.validate()
         await activityInfo.validate()
-        await user.save()
+        user = await user.save()
+        activityInfo.userId = user.id
         await activityInfo.save()
 
         const accessToken = await createAccessToken(user.id)
