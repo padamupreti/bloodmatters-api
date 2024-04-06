@@ -20,7 +20,7 @@ async function validatePassword(password) {
         .not()
         .spaces()
 
-    return validator.validate(password)
+    return validator.validate(password, { details: true })
 }
 
 export default validatePassword

@@ -24,8 +24,13 @@ authRouter.post("/register", async (req, res) => {
             bloodGroup,
         } = req.body
 
-        if (!(await validatePassword(password)))
-            throw new Error("Invalid Password format")
+        const arrPassValidation = await validatePassword(password)
+        if (arrPassValidation.length !== 0)
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Password format",
+                errors: arrPassValidation,
+            })
 
         const existingUser = await User.findOne({
             where: {
@@ -73,13 +78,12 @@ authRouter.post("/register", async (req, res) => {
             refreshToken,
         })
     } catch (error) {
-        if (
-            error instanceof ValidationError ||
-            error.message.includes("Password")
-        )
-            return res
-                .status(401)
-                .json({ success: false, message: error.message })
+        if (error instanceof ValidationError)
+            return res.status(400).json({
+                success: false,
+                message: "Error validating data",
+                errors: error.message.split(/,\n/),
+            })
 
         console.log(`🟥 Error in /register route: ${error} 🟥`)
         res.status(500).json({
