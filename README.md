@@ -1,6 +1,6 @@
 # BloodMatters API
 
-Backend API for BloodMatters platform.
+Backend API for [BloodMatters](https://github.com/padamupreti/bloodmatters-mobile/).
 
 ## Setup
 
