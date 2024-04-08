@@ -3,6 +3,7 @@ import { Op, ValidationError } from "sequelize"
 
 import User from "../models/User.js"
 import ActivityInfo from "../models/ActivityInfo.js"
+import validateDOB from "../validators/dobValidation.js"
 import validatePassword from "../validators/passValidation.js"
 import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
@@ -20,6 +21,12 @@ async function registerController(req, res) {
             gender,
             bloodGroup,
         } = req.body
+
+        if (!(await validateDOB(dob)))
+            return res.status(401).json({
+                success: false,
+                message: "Date of Birth: age needs to be 18-60",
+            })
 
         const arrPassValidation = await validatePassword(password)
         if (arrPassValidation.length !== 0)
