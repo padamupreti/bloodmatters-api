@@ -76,11 +76,11 @@ async function registerController(req, res) {
             refreshToken,
         })
     } catch (error) {
+        const errors = error.message.split(/,\n/)
         if (error instanceof ValidationError)
             return res.status(400).json({
                 success: false,
-                message: "Error validating data",
-                errors: error.message.split(/,\n/),
+                message: errors[0],
             })
 
         console.log(`🟥 Error in /register route: ${error} 🟥`)

@@ -7,10 +7,13 @@ addFormats(ajv)
 function validate(schema) {
     const validationFunc = ajv.compile(schema)
     return async (req, res, next) => {
-        if (!validationFunc(req.body))
-            return res
-                .status(400)
-                .json({ success: false, errors: validationFunc.errors })
+        if (!validationFunc(req.body)) {
+            const errors = validationFunc.errors
+            return res.status(400).json({
+                success: false,
+                message: errors[0].message,
+            })
+        }
         next()
     }
 }

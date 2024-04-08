@@ -34,9 +34,7 @@ User.init(
             validate: {
                 isPhoneNumber(value) {
                     if (!isValidPhoneNumber(value))
-                        throw new Error(
-                            "Validation isPhoneNumber on contact failed",
-                        )
+                        throw new Error("Invalid Contact format")
                 },
             },
         },
