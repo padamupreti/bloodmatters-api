@@ -20,7 +20,7 @@ async function authMiddleware(req, res, next) {
         if (error instanceof UnauthorizedError)
             return res
                 .status(401)
-                .json({ success: false, message: error.message })
+                .json({ success: false, status: 401, message: error.message })
 
         console.log(`🟥 Error in auth middleware: ${error} 🟥`)
         res.status(500).json({
