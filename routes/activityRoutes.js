@@ -6,11 +6,10 @@ const activityRouter = Router()
 
 activityRouter.use(authMiddleware)
 
-// TODO create mobile UI and routes side by side for blood transaction activities
-activityRouter.get("/donate", async (req, res) => {
+activityRouter.get("/checklogin", async (req, res) => {
     res.json({
         success: true,
-        message: `Message after successful donation by ${req.user.username}!`,
+        message: `You are logged in as ${req.user.username}!`,
     })
 })
 
