@@ -1,4 +1,6 @@
 import "dotenv/config"
+import moment from "moment"
+import morgan from "morgan"
 import express from "express"
 
 import authRouter from "./routes/authRoutes.js"
@@ -10,6 +12,9 @@ const app = express()
 
 app.use(express.json())
 app.use(syntaxIntegrity)
+
+morgan.token("tzdate", (req, res) => moment().format("YYYY-MM-DD HH:mm:ss a"))
+app.use(morgan("[:tzdate] :method :url :status"))
 
 app.get("/", async (req, res) => {
     res.json({
