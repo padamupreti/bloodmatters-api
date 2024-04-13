@@ -19,6 +19,7 @@ activityRouter.get("/users", async (req, res) => {
     const response = []
     const users = await User.findAll({
         attributes: ["id", "username", "status"],
+        order: [["status"]],
     })
     for (let user of users) {
         const { username, status } = user
