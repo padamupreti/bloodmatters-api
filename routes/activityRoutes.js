@@ -2,7 +2,9 @@ import { Router } from "express"
 
 import User from "../models/User.js"
 import ActivityInfo from "../models/ActivityInfo.js"
+import statusSchema from "../schemas/statusSchema.js"
 import authMiddleware from "../middleware/authMiddleware.js"
+import validate from "../middleware/schemaValidation.js"
 
 const activityRouter = Router()
 
@@ -39,6 +41,17 @@ activityRouter.get("/users", async (req, res) => {
     res.json({
         success: true,
         users: response,
+    })
+})
+
+activityRouter.post("/status", validate(statusSchema), async (req, res) => {
+    const { status } = req.body
+    const user = req.user
+    user.status = status
+    await user.save()
+    res.json({
+        success: true,
+        message: `Changed your status to ${status}`,
     })
 })
 
