@@ -4,8 +4,9 @@ import { Router } from "express"
 import User from "../models/User.js"
 import ActivityInfo from "../models/ActivityInfo.js"
 import statusSchema from "../schemas/statusSchema.js"
-import authMiddleware from "../middleware/authMiddleware.js"
 import validate from "../middleware/schemaValidation.js"
+import authMiddleware from "../middleware/authMiddleware.js"
+import bloodCompatible from "../validators/compatibilityValidation.js"
 
 const activityRouter = Router()
 
@@ -20,10 +21,19 @@ activityRouter.get("/checklogin", async (req, res) => {
 
 activityRouter.get("/users", async (req, res) => {
     const response = []
+
+    // TODO: update user status to and from "Busy" for blood transaction activities
     const users = await User.findAll({
-        where: { id: { [Op.ne]: req.user.id } },
         attributes: ["id", "username", "status"],
+        where: {
+            id: { [Op.ne]: req.user.id },
+            status: { [Op.ne]: "Busy" },
+        },
         order: [["status"]],
+    })
+
+    const { bloodGroup: userBloodGroup } = await ActivityInfo.findOne({
+        where: { userId: req.user.id, selfActivity: true },
     })
     for (let user of users) {
         const { username, status } = user
@@ -32,6 +42,13 @@ activityRouter.get("/users", async (req, res) => {
                 where: { userId: user.id, selfActivity: true },
                 attributes: ["firstName", "lastName", "gender", "bloodGroup"],
             })
+
+        if (
+            status === "Requester" &&
+            !bloodCompatible(bloodGroup, userBloodGroup)
+        )
+            continue
+
         response.push({
             fullName: `${firstName} ${lastName}`,
             username,
@@ -40,6 +57,7 @@ activityRouter.get("/users", async (req, res) => {
             status,
         })
     }
+
     res.json({
         success: true,
         users: response,
