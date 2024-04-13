@@ -1,3 +1,4 @@
+import { Op } from "sequelize"
 import { Router } from "express"
 
 import User from "../models/User.js"
@@ -20,6 +21,7 @@ activityRouter.get("/checklogin", async (req, res) => {
 activityRouter.get("/users", async (req, res) => {
     const response = []
     const users = await User.findAll({
+        where: { id: { [Op.ne]: req.user.id } },
         attributes: ["id", "username", "status"],
         order: [["status"]],
     })
