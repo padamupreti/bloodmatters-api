@@ -26,14 +26,15 @@ activityRouter.get("/users", async (req, res) => {
     })
 
     const { bloodGroup: userBloodGroup } = await ActivityInfo.findOne({
+        attributes: ["bloodGroup"],
         where: { userId: req.user.id, selfActivity: true },
     })
     for (let user of users) {
         const { username, status } = user
         const { firstName, lastName, gender, bloodGroup } =
             await ActivityInfo.findOne({
-                where: { userId: user.id, selfActivity: true },
                 attributes: ["firstName", "lastName", "gender", "bloodGroup"],
+                where: { userId: user.id, selfActivity: true },
             })
 
         if (
