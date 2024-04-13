@@ -12,13 +12,6 @@ const activityRouter = Router()
 
 activityRouter.use(authMiddleware)
 
-activityRouter.get("/checklogin", async (req, res) => {
-    res.json({
-        success: true,
-        message: `You are logged in as ${req.user.username}!`,
-    })
-})
-
 activityRouter.get("/users", async (req, res) => {
     const response = []
 
