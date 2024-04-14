@@ -13,7 +13,7 @@ const activityRouter = Router()
 activityRouter.use(authMiddleware)
 
 activityRouter.get("/users", async (req, res) => {
-    const response = []
+    const resUsers = []
 
     // TODO: update user status to and from "Busy" for blood transaction activities
     const users = await User.findAll({
@@ -43,7 +43,7 @@ activityRouter.get("/users", async (req, res) => {
         )
             continue
 
-        response.push({
+        resUsers.push({
             fullName: `${firstName} ${lastName}`,
             username,
             bloodGroup,
@@ -54,7 +54,8 @@ activityRouter.get("/users", async (req, res) => {
 
     res.json({
         success: true,
-        users: response,
+        bloodGroup: userBloodGroup,
+        users: resUsers,
     })
 })
 
