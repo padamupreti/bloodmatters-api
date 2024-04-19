@@ -7,6 +7,7 @@ import ActivityInfo from "../models/ActivityInfo.js"
 import statusSchema from "../schemas/statusSchema.js"
 import { getAge } from "../validators/dobValidation.js"
 import validate from "../middleware/schemaValidation.js"
+import SelfRequestSchema from "../schemas/selfRequest.js"
 import authMiddleware from "../middleware/authMiddleware.js"
 import bloodCompatible from "../validators/compatibilityValidation.js"
 
@@ -95,6 +96,52 @@ activityRouter.get("/browse", async (req, res) => {
         pendingRequests,
     })
 })
+
+activityRouter.post(
+    "/request/self",
+    validate(SelfRequestSchema),
+    async (req, res) => {
+        // Check that requesting user is Idle
+        const user = req.user
+        if (user.status !== "Idle")
+            return res.status(400).json({
+                success: false,
+                message: "You already have a blood request in progress",
+            })
+
+        const { location, userIdDoner } = req.body
+
+        // Optionally accept selected doner's userId (if targeted request)
+        const { id: requestInfoId } = await ActivityInfo.findOne({
+            attributes: ["id"],
+            where: { userId: user.id, selfActivity: true },
+        })
+        let donateInfoId = null
+        if (userIdDoner) {
+            let { id: activityInfoId } = await ActivityInfo.findOne({
+                attributes: ["id"],
+                where: { userId: userIdDoner, selfActivity: true },
+            })
+            donateInfoId = activityInfoId
+        }
+        const { id, status } = await Activity.create({
+            location,
+            requestInfoId,
+            donateInfoId,
+        })
+        user.status = "Requester"
+        await user.save()
+
+        res.json({
+            success: true,
+            activity: {
+                id,
+                location,
+                status,
+            },
+        })
+    },
+)
 
 activityRouter.post("/status", validate(statusSchema), async (req, res) => {
     const { status } = req.body
