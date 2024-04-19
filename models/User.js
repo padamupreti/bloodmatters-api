@@ -43,7 +43,7 @@ User.init(
             allowNull: false,
             defaultValue: "Idle",
             validate: {
-                isIn: [["Idle", "Requester", "Doner", "Busy"]],
+                isIn: [["Idle", "Requester", "Doner"]],
             },
         },
     },
