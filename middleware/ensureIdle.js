@@ -5,7 +5,7 @@ async function ensureUserIdle(req, res, next) {
         return res.status(400).json({
             success: false,
             message:
-                "You are engaged in a blood donation or request in progress",
+                "You are engaged in a blood donation or request in progress.",
         })
     next()
 }

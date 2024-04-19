@@ -52,13 +52,14 @@ async function browseController(req, res) {
         where: { userId: reqUser.id, selfActivity: true },
     })
 
-    // Get information on requesters (pending requests) and associated activity
+    // Get information on requesters (pending requests)
+    // with no particular doner specified with associated activity
     const pendingRequests = []
     for (let user of requesters) {
         const { id: userId, username } = user
         const activity = (
             await Activity.findAll({
-                where: { status: "Pending" },
+                where: { status: "Pending", donateInfoId: null },
                 include: "requester",
             })
         ).find((activity) => activity.requester.userId === userId)
