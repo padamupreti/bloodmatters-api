@@ -2,14 +2,6 @@ import Activity from "../models/Activity.js"
 import ActivityInfo from "../models/ActivityInfo.js"
 
 async function selfRequestController(req, res) {
-    // Check that requesting user is Idle
-    const user = req.user
-    if (user.status !== "Idle")
-        return res.status(400).json({
-            success: false,
-            message: "You already have a blood request in progress",
-        })
-
     const { location, userIdDoner } = req.body
 
     const { id: requestInfoId } = await ActivityInfo.findOne({

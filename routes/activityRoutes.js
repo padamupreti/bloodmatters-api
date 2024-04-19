@@ -2,6 +2,7 @@ import { Router } from "express"
 
 import statusSchema from "../schemas/statusSchema.js"
 import browseController from "../controllers/browse.js"
+import ensureUserIdle from "../middleware/ensureIdle.js"
 import validate from "../middleware/schemaValidation.js"
 import SelfRequestSchema from "../schemas/selfRequest.js"
 import authMiddleware from "../middleware/authMiddleware.js"
@@ -10,10 +11,12 @@ import selfRequestController from "../controllers/selfRequest.js"
 const activityRouter = Router()
 
 activityRouter.use(authMiddleware)
-activityRouter.get("/browse", browseController)
+
+activityRouter.get("/browse", ensureUserIdle, browseController)
 activityRouter.post(
     "/request/self",
     validate(SelfRequestSchema),
+    ensureUserIdle,
     selfRequestController,
 )
 

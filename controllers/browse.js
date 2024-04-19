@@ -7,11 +7,13 @@ import { getAge } from "../validators/dobValidation.js"
 import bloodCompatible from "../validators/compatibilityValidation.js"
 
 async function browseController(req, res) {
+    const reqUser = req.user
+
     // Get Idle users and Requesters
     const users = await User.findAll({
         attributes: ["id", "username", "status"],
         where: {
-            id: { [Op.ne]: req.user.id },
+            id: { [Op.ne]: reqUser.id },
             status: { [Op.ne]: "Doner" },
         },
     })
@@ -47,7 +49,7 @@ async function browseController(req, res) {
     // Get blood group of requesting user
     const { bloodGroup: userBloodGroup } = await ActivityInfo.findOne({
         attributes: ["bloodGroup"],
-        where: { userId: req.user.id, selfActivity: true },
+        where: { userId: reqUser.id, selfActivity: true },
     })
 
     // Get information on requesters (pending requests) and associated activity
