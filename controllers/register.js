@@ -3,7 +3,7 @@ import { Op, ValidationError } from "sequelize"
 
 import User from "../models/User.js"
 import ActivityInfo from "../models/ActivityInfo.js"
-import validateDOB from "../validators/dobValidation.js"
+import { validateDOB } from "../validators/dobValidation.js"
 import validatePassword from "../validators/passValidation.js"
 import { createAccessToken, createRefreshToken } from "../utils/createTokens.js"
 
