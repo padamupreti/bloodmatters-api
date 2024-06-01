@@ -11,13 +11,13 @@ async function logoutController(req, res) {
     }
 
     const payload = await verifyToken(tokenString)
-    if (payload === null) return res.status(400).json(invalidResponse)
+    if (payload === null) return res.status(401).json(invalidResponse)
 
     const { exp } = payload
     const refreshToken = await RefreshToken.findOne({
         where: { expiryTime: exp * 1000, userId },
     })
-    if (refreshToken === null) return res.status(400).json(invalidResponse)
+    if (refreshToken === null) return res.status(401).json(invalidResponse)
 
     await refreshToken.destroy()
 

@@ -14,7 +14,7 @@ async function completeController(req, res) {
     })
     const { requester, doner } = activity
     if (requester.userId !== reqUser.id)
-        return res.status(400).json({
+        return res.status(403).json({
             success: false,
             message: "You do not have permission to complete request.",
         })

@@ -20,7 +20,7 @@ async function donateController(req, res) {
         })
         activity.donateInfoId = activityInfoId
     } else if (doner.userId !== reqUser.id)
-        return res.status(400).json({
+        return res.status(403).json({
             success: false,
             message: "You do not have permission to accept request.",
         })

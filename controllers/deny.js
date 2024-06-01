@@ -17,9 +17,9 @@ async function denyController(req, res) {
         success: false,
         message: "You do not have permission to deny request.",
     }
-    if (!doner) return res.status(400).json(badReqResponse)
+    if (!doner) return res.status(403).json(badReqResponse)
     else if (doner.userId !== reqUser.id)
-        return res.status(400).json(badReqResponse)
+        return res.status(403).json(badReqResponse)
 
     activity.status = "Denied"
     await activity.save()
