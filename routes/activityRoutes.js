@@ -10,9 +10,11 @@ import ensureUserIdle from "../middleware/ensureIdle.js"
 import authMiddleware from "../middleware/authMiddleware.js"
 
 import denyController from "../controllers/deny.js"
+import logoutSchema from "../schemas/logoutSchema.js"
 import browseController from "../controllers/browse.js"
 import donateController from "../controllers/donate.js"
 import cancelController from "../controllers/cancel.js"
+import logoutController from "../controllers/logout.js"
 import profileController from "../controllers/profile.js"
 import activityController from "../controllers/activity.js"
 import completeController from "../controllers/complete.js"
@@ -75,9 +77,7 @@ activityRouter.post("/cancel", validate(activityIdSchema), cancelController)
 // TODO route also similar to /cancel see if optimization possible
 activityRouter.post("/complete", validate(activityIdSchema), completeController)
 
-// TODO route to logout
-// activityRouter.post('/logout', async (req, res) => {
-
-// })
+// Logout via deletion of refresh token
+activityRouter.post("/logout", validate(logoutSchema), logoutController)
 
 export default activityRouter
