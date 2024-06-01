@@ -3,10 +3,11 @@ import ActivityInfo from "../models/ActivityInfo.js"
 
 async function selfRequestController(req, res) {
     const { location, userIdDoner } = req.body
+    const reqUser = req.user
 
     const { id: requestInfoId } = await ActivityInfo.findOne({
         attributes: ["id"],
-        where: { userId: user.id, selfActivity: true },
+        where: { userId: reqUser.id, selfActivity: true },
     })
 
     // Optionally accept selected doner's userId (if targeted request)
@@ -18,23 +19,19 @@ async function selfRequestController(req, res) {
         })
         donateInfoId = activityInfoId
     }
-    const { id, status } = await Activity.create({
+    await Activity.create({
         location,
         requestInfoId,
         donateInfoId,
     })
 
     // Update status of requesting user
-    user.status = "Requester"
-    await user.save()
+    reqUser.status = "Requester"
+    await reqUser.save()
 
     res.json({
         success: true,
-        activity: {
-            id,
-            location,
-            status,
-        },
+        message: "Request created successfully.",
     })
 }
 
