@@ -12,4 +12,6 @@ authRouter.post("/register", validate(RegisterSchema), registerController)
 // TODO route to confirm user email
 authRouter.post("/login", validate(LoginSchema), loginController)
 
+// TODO generic unauthorized error handler middleware
+
 export default authRouter

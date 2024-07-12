@@ -1,44 +1,19 @@
-import ActivityInfo from "../models/ActivityInfo.js"
-import { getAge } from "../validators/dobValidation.js"
+import User from "../models/User.js"
+import profileBuilder from "../utils/profileBuilder.js"
 
 async function profileController(req, res) {
-    const { id: userId, username, status, email, contact } = req.user
-
-    const {
-        id: activityInfoId,
-        firstName,
-        lastName,
-        dob,
-        gender,
-        bloodGroup,
-    } = await ActivityInfo.findOne({
-        attributes: [
-            "id",
-            "firstName",
-            "lastName",
-            "dob",
-            "gender",
-            "bloodGroup",
-        ],
-        where: { userId, selfActivity: true },
-    })
-
-    res.json({
-        success: true,
-        id: activityInfoId,
-        selfActivity: true,
-        user: {
-            id: userId,
-            username,
-            status,
-            email,
-            contact,
-        },
-        fullName: `${firstName} ${lastName}`,
-        age: await getAge(dob),
-        gender,
-        bloodGroup,
-    })
+    const userId = req.params.id
+    const user = await User.findOne({ where: { id: userId } })
+    if (user === null)
+        return res.status(400).json({
+            success: false,
+            message: `User with id of ${id} not found.`,
+        })
+    res.json(await profileBuilder(user))
 }
 
-export default profileController
+async function selfProfileController(req, res) {
+    res.json(await profileBuilder(req.user))
+}
+
+export { profileController, selfProfileController }

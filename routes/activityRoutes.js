@@ -15,7 +15,10 @@ import browseController from "../controllers/browse.js"
 import donateController from "../controllers/donate.js"
 import cancelController from "../controllers/cancel.js"
 import logoutController from "../controllers/logout.js"
-import profileController from "../controllers/profile.js"
+import {
+    profileController,
+    selfProfileController,
+} from "../controllers/profile.js"
 import activityController from "../controllers/activity.js"
 import completeController from "../controllers/complete.js"
 import requestController from "../controllers/otherRequest.js"
@@ -39,8 +42,11 @@ activityRouter.get("/history", historyController)
 // Get doner information and global requests (by other users or mediated)
 activityRouter.get("/browse", ensureUserIdle, browseController)
 
+// Get profile information on basis of id
+activityRouter.get("/profile/:id", profileController)
+
 // Get personal profile information
-activityRouter.get("/me", profileController)
+activityRouter.get("/me", selfProfileController)
 
 // Make targeted or global request for self
 activityRouter.post(
