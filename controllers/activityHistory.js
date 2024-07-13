@@ -18,7 +18,7 @@ async function historyController(req, res) {
     for (let activity of activities) {
         let asDoner
         const { location, status, requester, doner, updatedAt } = activity
-        if (activity.requester.userId === reqUser.id) {
+        if (requester !== null && requester.userId === reqUser.id) {
             asDoner = false
             resActivities.push({
                 location,
@@ -27,7 +27,7 @@ async function historyController(req, res) {
                 updatedAt,
                 doner: await minActivityInfo(doner),
             })
-        } else if (activity.doner.userId === reqUser.id) {
+        } else if (doner !== null && doner.userId === reqUser.id) {
             asDoner = true
             resActivities.push({
                 location,
