@@ -9,6 +9,8 @@ function validate(schema) {
     return async (req, res, next) => {
         if (!validationFunc(req.body)) {
             const errors = validationFunc.errors
+            console.log("Error validating schema: ")
+            console.log(errors)
             return res.status(400).json({
                 success: false,
                 message: errors[0].message,
