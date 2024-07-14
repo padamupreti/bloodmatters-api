@@ -119,6 +119,7 @@ async function browseController(req, res) {
 
     res.json({
         success: true,
+        userId: reqUser.id,
         bloodGroup: userBloodGroup,
         activities,
     })

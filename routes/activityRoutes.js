@@ -21,6 +21,7 @@ import {
 } from "../controllers/profile.js"
 import activityController from "../controllers/activity.js"
 import completeController from "../controllers/complete.js"
+import messagesController from "../controllers/messages.js"
 import requestController from "../controllers/otherRequest.js"
 import selfRequestController from "../controllers/selfRequest.js"
 import historyController from "../controllers/activityHistory.js"
@@ -47,6 +48,9 @@ activityRouter.get("/profile/:id", profileController)
 
 // Get personal profile information
 activityRouter.get("/me", selfProfileController)
+
+// Get messages with particular user (targetId)
+activityRouter.get("/messages/:userId", messagesController)
 
 // Make targeted or global request for self
 activityRouter.post(

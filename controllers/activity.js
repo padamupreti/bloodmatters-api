@@ -5,14 +5,20 @@ import requesterHandler from "./handlers/requester.js"
 async function activityController(req, res) {
     try {
         const { id: userId, status } = req.user
+        let payload
         switch (status) {
             case "Idle":
-                return res.json(await idleHandler(userId, status))
+                payload = await idleHandler(userId, status)
+                break
             case "Doner":
-                return res.json(await donerHandler(userId, status))
+                payload = await donerHandler(userId, status)
+                break
             case "Requester":
-                return res.json(await requesterHandler(userId, status))
+                payload = await requesterHandler(userId, status)
+                break
         }
+        payload["userId"] = userId
+        return res.json(payload)
     } catch (error) {
         console.log(`🟥 Error in /activity route: ${error} 🟥`)
         res.status(500).json({
