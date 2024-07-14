@@ -22,6 +22,7 @@ import {
 import activityController from "../controllers/activity.js"
 import completeController from "../controllers/complete.js"
 import messagesController from "../controllers/messages.js"
+import checkTargeted from "../controllers/checkTargeted.js"
 import requestController from "../controllers/otherRequest.js"
 import selfRequestController from "../controllers/selfRequest.js"
 import historyController from "../controllers/activityHistory.js"
@@ -42,6 +43,9 @@ activityRouter.get("/history", historyController)
 
 // Get doner information and global requests (by other users or mediated)
 activityRouter.get("/browse", ensureUserIdle, browseController)
+
+// Check for targeted requests to user
+activityRouter.get("/checktargeted", ensureUserIdle, checkTargeted)
 
 // Get profile information on basis of id
 activityRouter.get("/profile/:id", profileController)
