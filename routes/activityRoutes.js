@@ -2,7 +2,9 @@ import { Router } from "express"
 
 import validate from "../middleware/schemaValidation.js"
 
+import logoutSchema from "../schemas/logoutSchema.js"
 import RequestSchema from "../schemas/requestSchema.js"
+import LocationSchema from "../schemas/locationSchema.js"
 import SelfRequestSchema from "../schemas/selfRequest.js"
 import activityIdSchema from "../schemas/activityIdSchema.js"
 
@@ -10,7 +12,6 @@ import ensureUserIdle from "../middleware/ensureIdle.js"
 import authMiddleware from "../middleware/authMiddleware.js"
 
 import denyController from "../controllers/deny.js"
-import logoutSchema from "../schemas/logoutSchema.js"
 import browseController from "../controllers/browse.js"
 import donateController from "../controllers/donate.js"
 import cancelController from "../controllers/cancel.js"
@@ -23,6 +24,7 @@ import activityController from "../controllers/activity.js"
 import completeController from "../controllers/complete.js"
 import messagesController from "../controllers/messages.js"
 import checkTargeted from "../controllers/checkTargeted.js"
+import updateLocation from "../controllers/updateLocation.js"
 import requestController from "../controllers/otherRequest.js"
 import selfRequestController from "../controllers/selfRequest.js"
 import historyController from "../controllers/activityHistory.js"
@@ -35,6 +37,9 @@ activityRouter.use(authMiddleware)
 // modifying routes instead of just ensureUserIdle
 
 // TODO Rectify assumption that an activity will be found in controllers below
+
+// Update user's location from client device
+activityRouter.post("/updatelocation", validate(LocationSchema), updateLocation)
 
 // Get the current activity for a user
 activityRouter.get("/activity", activityController)
