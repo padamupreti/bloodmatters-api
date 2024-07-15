@@ -1,6 +1,7 @@
 import { Op } from "sequelize"
 
 import User from "../models/User.js"
+import Location from "../models/Location.js"
 import Activity from "../models/Activity.js"
 import ActivityInfo from "../models/ActivityInfo.js"
 import { getAge } from "../validators/dobValidation.js"
@@ -103,8 +104,14 @@ async function browseController(req, res) {
             where: { userId, selfActivity: true },
         })
 
+        const { address } = await Location.findOne({
+            attributes: ["address"],
+            where: { userId },
+        })
+
         activities.push({
             id: null,
+            location: address,
             doner: {
                 id: activityInfoId,
                 selfActivity: true,

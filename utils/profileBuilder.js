@@ -1,3 +1,4 @@
+import Location from "../models/Location.js"
 import ActivityInfo from "../models/ActivityInfo.js"
 import { getAge } from "../validators/dobValidation.js"
 
@@ -23,9 +24,15 @@ async function profileBuilder(user) {
         where: { userId, selfActivity: true },
     })
 
+    const { address } = await Location.findOne({
+        attributes: ["address"],
+        where: { userId },
+    })
+
     return {
         success: true,
         id: activityInfoId,
+        location: address,
         selfActivity: true,
         user: {
             id: userId,
