@@ -13,6 +13,8 @@ async function requestController(req, res) {
     } = req.body
     const reqUser = req.user
 
+    // TODO make sure requested blood group is compatible with doner (userIdDoner)'s bloodgroup
+
     const { id: requestInfoId } = await ActivityInfo.create({
         selfActivity: false,
         userId: reqUser.id,
